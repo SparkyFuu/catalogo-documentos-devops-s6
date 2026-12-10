@@ -1,0 +1,91 @@
+VALIDACION REAL CON DOCKER CLI Y DOCKER COMPOSE
+No se necesita daemon para resolver compose.yaml.
+
+$ docker --version
+Docker version 28.0.1, build 068a01e
+
+Codigo de salida: 0
+
+$ docker compose version
+Docker Compose version v2.39.4
+
+Codigo de salida: 0
+
+$ docker compose config
+name: catalogo-documentos
+services:
+  api:
+    build:
+      context: /workspace/scratch/52a4959743c1/proyecto_devops_s6
+      dockerfile: api/Dockerfile
+    environment:
+      APP_NAME: Catalogo administrativo de ejemplo
+      DATA_FILE: /app/data/documentos.json
+    expose:
+      - "5000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)
+      timeout: 5s
+      interval: 10s
+      retries: 5
+      start_period: 10s
+    networks:
+      red_catalogo: null
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: /workspace/scratch/52a4959743c1/proyecto_devops_s6/config/documentos.json
+        target: /app/data/documentos.json
+        read_only: true
+        bind:
+          create_host_path: true
+  frontend:
+    build:
+      context: /workspace/scratch/52a4959743c1/proyecto_devops_s6
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+        required: true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --tries=1
+        - --spider
+        - http://127.0.0.1/health
+      timeout: 5s
+      interval: 10s
+      retries: 5
+      start_period: 10s
+    networks:
+      red_catalogo: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 80
+        published: "8080"
+        protocol: tcp
+    restart: unless-stopped
+networks:
+  red_catalogo:
+    name: catalogo-documentos_red_catalogo
+    driver: bridge
+
+Codigo de salida: 0
+
+$ docker compose --env-file .env.example config --quiet
+
+Codigo de salida: 0
+
+COMPROBACION DEL DAEMON LOCAL (no disponible)
+ERROR: permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get "http://%2Fvar%2Frun%2Fdocker.sock/v1.48/info": dial unix /var/run/docker.sock: socket: operation not permitted
+errors pretty printing info
+
+Codigo de salida: 1
+No se ejecutaron build, up, ps, healthchecks ni down de contenedores.

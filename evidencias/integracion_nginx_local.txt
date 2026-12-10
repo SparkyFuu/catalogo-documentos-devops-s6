@@ -1,0 +1,51 @@
+INTEGRACION HTTP LOCAL NGINX + GUNICORN + FLASK (sin Docker)
+Nginx 1.28.0 compilado desde fuente oficial; Gunicorn23.0.0; Flask3.1.2.
+Configuracion temporal: listen127.0.0.1:8080; root local; upstream127.0.0.1:5000.
+El nginx.conf del proyecto mantiene api:5000 para la red Compose.
+Esta comprobacion no verifica DNS/red Docker, imagenes, healthchecks Docker ni Actions.
+
+nginx -t (configuracion local adaptada):
+nginx: the configuration file /workspace/scratch/52a4959743c1/qa/runtime/nginx_prueba_local.conf syntax is ok
+nginx: configuration file /workspace/scratch/52a4959743c1/qa/runtime/nginx_prueba_local.conf test is successful
+
+Comando: python api/tests/prueba_http.py http://127.0.0.1:8080
+OK frontend: HTTP 200 y título correcto
+OK /health: HTTP 200, estado=ok
+OK /api/documentos: 6 documentos con los campos requeridos
+OK filtro de categoría: Administración, 2 documentos
+RESULTADO: todas las comprobaciones HTTP fueron satisfactorias
+
+Codigo de salida: 0
+
+GET /health: HTTP 200; Server: nginx
+{
+  "documentos": 6,
+  "estado": "ok",
+  "servicio": "Catalogo administrativo de ejemplo"
+}
+
+GET /api/documentos?categoria=Administraci%C3%B3n: HTTP 200; Server: nginx
+{
+  "documentos": [
+    {
+      "categoria": "Administración",
+      "fecha_actualizacion": "2026-11-20",
+      "id": 1,
+      "titulo": "Procedimiento de compras internas",
+      "version": "1.2"
+    },
+    {
+      "categoria": "Administración",
+      "fecha_actualizacion": "2026-11-25",
+      "id": 2,
+      "titulo": "Instructivo de rendición de gastos",
+      "version": "2.0"
+    }
+  ],
+  "total": 2
+}
+
+Nginx detenido con SIGQUIT; codigo de salida 0.
+Gunicorn detenido con SIGTERM; codigo de salida 0.
+Puerto 8080 sin servicio despues del cierre: True.
+Puerto 5000 sin servicio despues del cierre: True.
