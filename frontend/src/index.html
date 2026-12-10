@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de documentos</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="contenedor">
+      <p class="subtitulo">Unidad administrativa</p>
+      <h1>Catálogo de documentos</h1>
+      <p>Consulta las categorías y la versión registrada de cada documento.</p>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="estado-panel" aria-labelledby="titulo-estado">
+      <div>
+        <h2 id="titulo-estado">Estado del servicio</h2>
+        <p id="estado" class="estado" role="status">Comprobando conexión con la API...</p>
+      </div>
+      <button id="actualizar" type="button">Actualizar</button>
+    </section>
+
+    <section class="catalogo" aria-labelledby="titulo-catalogo">
+      <div class="filtros">
+        <div>
+          <h2 id="titulo-catalogo">Documentos disponibles</h2>
+          <p id="resumen" aria-live="polite">Cargando catálogo...</p>
+        </div>
+        <div class="selector">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" disabled>
+            <option value="">Todas las categorías</option>
+          </select>
+        </div>
+      </div>
+      <div class="tabla-contenedor">
+        <table>
+          <caption class="solo-lectores">Listado de documentos ficticios de la unidad administrativa</caption>
+          <thead>
+            <tr><th scope="col">Documento</th><th scope="col">Categoría</th><th scope="col">Versión</th><th scope="col">Actualización</th></tr>
+          </thead>
+          <tbody id="documentos">
+            <tr><td colspan="4">Esperando respuesta de la API...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="ultima-consulta" class="nota"></p>
+    </section>
+    <p class="aviso">Práctica académica: los documentos y sus datos son ficticios. Este catálogo muestra información de referencia; no almacena archivos personales.</p>
+  </main>
+  <footer class="contenedor">DevOps · Semana 6 · Alejandro Valenzuela</footer>
+</body>
+</html>
