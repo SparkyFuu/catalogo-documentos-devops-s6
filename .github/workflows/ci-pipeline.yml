@@ -1,0 +1,55 @@
+name: CI del catálogo documental
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Este pipeline no necesita escribir en el repositorio.
+permissions:
+  contents: read
+
+jobs:
+  validar-construir-probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar variables ficticias
+        run: cp .env.example .env
+
+      - name: Validar compose.yaml
+        run: docker compose config
+
+      - name: Build de frontend y API
+        run: docker compose build
+
+      - name: Pruebas unitarias de la API
+        run: docker compose run --rm --no-deps api python -m unittest discover -s tests -v
+
+      - name: Iniciar entorno de pruebas y esperar healthchecks
+        run: docker compose up -d --wait --wait-timeout 90
+
+      - name: Test HTTP de frontend, health y documentos
+        run: python3 api/tests/prueba_http.py http://localhost:8080
+
+      - name: Mostrar estado de servicios
+        run: docker compose ps
+
+      - name: Deploy simulado
+        run: |
+          echo "Validaciones correctas. Comando para desplegar en el computador personal:"
+          echo "docker compose up -d --build"
+          echo "Esta etapa solo muestra el procedimiento. No publica servicios externos."
+
+      - name: Revisar logs de ambos servicios
+        if: always()
+        run: docker compose logs --no-color --tail=60
+
+      - name: Detener entorno de pruebas
+        if: always()
+        run: docker compose down --remove-orphans
