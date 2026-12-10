@@ -128,19 +128,20 @@ El comando `wget` confirma que el frontend puede resolver el nombre `api` y cons
 
 El healthcheck de la API consulta su propio `/health`; el del frontend pasa por Nginx hacia la API. Por eso se utiliza `127.0.0.1` dentro de cada healthcheck, pero nunca como destino de la comunicación entre contenedores. La política `unless-stopped` puede reiniciar un contenedor cuyo proceso termina; un estado `unhealthy` por sí solo no dispara ese reinicio.
 
-## 6. Publicación en GitHub y pipeline
+## 6. Repositorio y pipeline de GitHub Actions
 
-El repositorio público ya fue creado: [SparkyFuu/catalogo-documentos-devops-s6](https://github.com/SparkyFuu/catalogo-documentos-devops-s6). Al preparar esta actualización, la carga de los archivos y la ejecución de Actions siguen pendientes; crear el repositorio no acredita por sí solo la ejecución del pipeline.
+El código está publicado en la rama `main` del repositorio [SparkyFuu/catalogo-documentos-devops-s6](https://github.com/SparkyFuu/catalogo-documentos-devops-s6). El historial verificable es el que aparece en la pestaña de commits de ese repositorio; los registros de pruebas locales anteriores se conservan como antecedentes y no representan commits remotos adicionales.
 
-El ZIP entregado conserva el historial Git local. Si se copian solamente los archivos y la carpeta ya no tiene ese historial, se puede iniciar uno nuevo:
+Para obtener una copia del proyecto publicado:
 
 ```bash
-git init -b main
-git add .
-git commit -m "Crear catalogo documental y configuracion local"
+git clone https://github.com/SparkyFuu/catalogo-documentos-devops-s6.git
+cd catalogo-documentos-devops-s6
 ```
 
-Revisar que `.env` no esté incluido:
+Luego se siguen las instrucciones de configuración y ejecución local de las secciones 3 a 5. Para comprobar la versión de una copia con historial Git, usar `git rev-parse HEAD` y contrastarla con GitHub. La entrega en ZIP se prepara a partir de los archivos publicados; el historial remoto completo se consulta mediante el clon.
+
+Antes de publicar nuevos cambios, revisar que `.env` no esté incluido:
 
 ```bash
 git status
@@ -148,27 +149,7 @@ git check-ignore .env
 git ls-files .env
 ```
 
-`check-ignore` debe mostrar `.env` y `git ls-files .env` no debe mostrar archivos. Si el archivo ya estaba versionado, quitarlo del índice con `git rm --cached .env`, revisar su contenido y cambiar cualquier credencial real expuesta antes de publicar.
-
-El historial incluido utiliza el nombre Alejandro Valenzuela y un correo local ficticio, `alejandro@local.invalid`. Antes de crear nuevos commits, revisar `git config user.name` y configurar `git config user.email` con el correo o la dirección privada de GitHub de la cuenta que se utilizará.
-
-Con el repositorio local listo:
-
-```bash
-git remote add origin https://github.com/SparkyFuu/catalogo-documentos-devops-s6.git
-git push -u origin main
-```
-
-Si ya existe el remoto, verificarlo con `git remote -v` en vez de agregarlo nuevamente. Para cambios posteriores, usar una rama de trabajo y un pull request hacia `main`, conservando mensajes de commit que expliquen cada cambio.
-
-Cuando se hayan publicado los archivos, otra persona podrá obtener el proyecto con:
-
-```bash
-git clone https://github.com/SparkyFuu/catalogo-documentos-devops-s6.git
-cd catalogo-documentos-devops-s6
-```
-
-Luego debe seguir la configuración y ejecución local de las secciones 3 a 5.
+`check-ignore` debe mostrar `.env` y `git ls-files .env` no debe mostrar archivos. Si el archivo ya estaba versionado, quitarlo del índice con `git rm --cached .env`, revisar su contenido y cambiar cualquier credencial real expuesta antes de publicar. Para cambios posteriores, usar una rama de trabajo y un pull request hacia `main`.
 
 El archivo `.github/workflows/ci-pipeline.yml` se activa con `push` y `pull_request` hacia `main`. También permite ejecución manual desde Actions. Ejecuta:
 
@@ -181,7 +162,22 @@ El archivo `.github/workflows/ci-pipeline.yml` se activa con `push` y `pull_requ
 7. Revisión del estado y deploy simulado, que **solo imprime** el comando local `docker compose up -d --build`.
 8. Logs y limpieza de los contenedores, incluso si una prueba falla.
 
-El entorno temporal del runner se levanta para probar la integración. La etapa de deploy no despliega en un servidor externo. Para revisar el resultado, entrar en la pestaña **Actions**, abrir la ejecución y comprobar el resumen y los logs de cada paso. Tener el archivo YAML no demuestra por sí solo que el workflow haya sido ejecutado.
+### Ejecuciones verificadas
+
+El estado de las ejecuciones se consulta en [GitHub Actions del proyecto](https://github.com/SparkyFuu/catalogo-documentos-devops-s6/actions).
+
+La [ejecución verificada con checkout actualizado, 48577850044](https://github.com/SparkyFuu/catalogo-documentos-devops-s6/actions/runs/48577850044), terminó **correctamente** y corresponde al commit `868b68d517bc6adcb176c1027ffd5bf6f6a141ce`. Se identifica como evidencia de esa versión; los commits posteriores de documentación pueden generar nuevas ejecuciones.
+
+- Duración total: 33 segundos; job: 29 segundos.
+- Construcción de las imágenes: correcta, en 9 segundos.
+- Pruebas unitarias: seis casos correctos; `unittest` informó 0,036 segundos y el paso completo de CI duró 1 segundo.
+- Inicio y espera de healthchecks: correctos, en 11 segundos.
+- Pruebas HTTP: frontend y `/health` con HTTP 200, seis documentos y dos resultados al filtrar la categoría de prueba.
+- Ambos servicios alcanzaron el estado `healthy`; el deploy simulado, la detención y el cierre automático del checkout terminaron correctamente.
+
+La [primera ejecución, 48576822503](https://github.com/SparkyFuu/catalogo-documentos-devops-s6/actions/runs/48576822503), también fue satisfactoria, pero mostraba una advertencia sobre Node 20 en `actions/checkout@v4`. El workflow se actualizó a `actions/checkout@v7.0.1`, que utiliza Node 24. La segunda ejecución validó el cambio y su resumen no mostró anotaciones. Referencia: [release oficial de checkout v7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1).
+
+El entorno temporal del runner se levanta para probar la integración. La etapa de deploy no despliega en un servidor externo. La ejecución satisfactoria en GitHub no reemplaza la comprobación y las capturas de Docker Desktop en el computador personal, que siguen pendientes.
 
 ## 7. Configuración y seguridad
 
@@ -206,11 +202,11 @@ Como mejoras posteriores se puede agregar un escaneo de imágenes, fijar los dig
 | El workflow no aparece | Revisar ruta y extensión del archivo y que el push sea a `main` o que el pull request tenga `main` como destino. |
 | Compose no reconoce `--wait` | Actualizar Docker Desktop/Compose v2. El pipeline necesita esta opción para esperar los healthchecks. |
 
-## 9. Evidencias que deben guardarse
+## 9. Estado de las evidencias
 
-La carpeta `evidencias/` incluye registros de las verificaciones realizadas: seis pruebas unitarias satisfactorias, validación real de `docker compose config` y prueba HTTP real con Nginx, Gunicorn y Flask como procesos locales. `LEEME.md` describe su alcance.
+La carpeta `evidencias/` conserva registros de las verificaciones locales previas: seis pruebas unitarias satisfactorias, validación real de `docker compose config` y prueba HTTP con Nginx, Gunicorn y Flask como procesos locales. `LEEME.md` describe su alcance. El repositorio y la ejecución de GitHub Actions se pueden consultar mediante los enlaces de la sección 6.
 
-**Quedan pendientes las capturas del editor, la ejecución en Docker Desktop, el navegador y el repositorio con su ejecución en GitHub Actions.** La prueba local de Nginx utilizó una configuración temporal adaptada a procesos del mismo equipo; no demuestra la red ni los healthchecks de Docker. Las capturas que se agreguen deben corresponder a una ejecución real.
+Las dos ejecuciones de Actions fueron satisfactorias; la segunda validó también la actualización de checkout y está identificada en la sección 6. Los registros `actions_run1.txt` y `actions_run2.txt` conservan la evidencia de esas ejecuciones. **Continúan pendientes las capturas del editor, Docker Desktop, el navegador y la verificación de los contenedores en el computador personal.** La prueba local anterior de Nginx utilizó una configuración temporal adaptada a procesos del mismo equipo; no se presenta como una prueba de la red de Docker.
 
 ## Fuentes técnicas
 
