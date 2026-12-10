@@ -1,0 +1,52 @@
+# Único proyecto: dos servicios y una red local propia.
+name: catalogo-documentos
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    # Puerto interno. "expose" no lo publica en el equipo anfitrión.
+    expose:
+      - "5000"
+    environment:
+      APP_NAME: ${APP_NAME:-Catalogo administrativo de ejemplo}
+      DATA_FILE: /app/data/documentos.json
+    volumes:
+      # Datos ficticios versionados. El contenedor solo puede leerlos.
+      - ./config/documentos.json:/app/data/documentos.json:ro
+    networks:
+      - red_catalogo
+    restart: unless-stopped
+    healthcheck:
+      # Aquí 127.0.0.1 comprueba el mismo contenedor, no otro servicio.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    # La web solo se publica en el computador personal: localhost:8080.
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - red_catalogo
+    restart: unless-stopped
+    healthcheck:
+      # Verifica Nginx y la comunicación de este con la API.
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  red_catalogo:
+    driver: bridge
