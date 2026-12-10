@@ -1,0 +1,11 @@
+test_catalogo_completo (test_api.PruebasCatalogo.test_catalogo_completo) ... ok
+test_catalogo_mal_formado (test_api.PruebasCatalogo.test_catalogo_mal_formado) ... ok
+test_catalogo_no_disponible (test_api.PruebasCatalogo.test_catalogo_no_disponible) ... ok
+test_categoria_sin_resultados (test_api.PruebasCatalogo.test_categoria_sin_resultados) ... ok
+test_filtro_por_categoria (test_api.PruebasCatalogo.test_filtro_por_categoria) ... ok
+test_health_disponible (test_api.PruebasCatalogo.test_health_disponible) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.024s
+
+OK
