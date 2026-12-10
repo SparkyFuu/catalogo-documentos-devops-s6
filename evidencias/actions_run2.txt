@@ -1,0 +1,240 @@
+GITHUB ACTIONS - EJECUCION 2 (CI)
+
+Repositorio: https://github.com/SparkyFuu/catalogo-documentos-devops-s6
+Ejecucion: https://github.com/SparkyFuu/catalogo-documentos-devops-s6/actions/runs/48577850044
+Job: validar-construir-probar
+Commit: 868b68d517bc6adcb176c1027ffd5bf6f6a141ce
+Resultado del resumen de GitHub Actions: Success.
+Duracion total: 33 segundos. Duracion del job: 29 segundos.
+Pruebas unitarias: 6 pruebas en 0.036 segundos, resultado OK.
+Entorno: runner de GitHub Actions (ubuntu-latest).
+Alcance: construccion y pruebas reales de contenedores en CI.
+Estas evidencias NO corresponden a Docker Desktop ni al computador personal del estudiante.
+
+Fuente: registros originales descargados de GitHub Actions.
+Se conservan literalmente las lineas, sus fechas UTC y secuencias de formato.
+Se omiten los logs de checkout. El apartado build contiene solo su tramo final;
+los demas apartados seleccionados contienen su archivo de log completo.
+
+
+=== LOG ORIGINAL COMPLETO: 4_Validar compose.yaml.txt ===
+﻿2026-12-10T15:14:58.7471709Z ##[group]Run docker compose config
+2026-12-10T15:14:58.7472749Z [36;1mdocker compose config[0m
+2026-12-10T15:14:58.7501096Z shell: /usr/bin/bash -e {0}
+2026-12-10T15:14:58.7501995Z ##[endgroup]
+2026-12-10T15:14:58.9376573Z name: catalogo-documentos
+2026-12-10T15:14:58.9377518Z services:
+2026-12-10T15:14:58.9378431Z   api:
+2026-12-10T15:14:58.9379246Z     build:
+2026-12-10T15:14:58.9380542Z       context: /home/runner/work/catalogo-documentos-devops-s6/catalogo-documentos-devops-s6
+2026-12-10T15:14:58.9382184Z       dockerfile: api/Dockerfile
+2026-12-10T15:14:58.9383071Z     environment:
+2026-12-10T15:14:58.9384268Z       APP_NAME: Catalogo administrativo de ejemplo
+2026-12-10T15:14:58.9385772Z       DATA_FILE: /app/data/documentos.json
+2026-12-10T15:14:58.9387059Z     expose:
+2026-12-10T15:14:58.9387979Z       - "5000"
+2026-12-10T15:14:58.9388952Z     healthcheck:
+2026-12-10T15:14:58.9389926Z       test:
+2026-12-10T15:14:58.9390841Z         - CMD
+2026-12-10T15:14:58.9391787Z         - python
+2026-12-10T15:14:58.9392814Z         - -c
+2026-12-10T15:14:58.9394798Z         - import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)
+2026-12-10T15:14:58.9397084Z       timeout: 5s
+2026-12-10T15:14:58.9398107Z       interval: 10s
+2026-12-10T15:14:58.9399130Z       retries: 5
+2026-12-10T15:14:58.9400112Z       start_period: 10s
+2026-12-10T15:14:58.9400974Z     networks:
+2026-12-10T15:14:58.9401700Z       red_catalogo: null
+2026-12-10T15:14:58.9402536Z     restart: unless-stopped
+2026-12-10T15:14:58.9403356Z     volumes:
+2026-12-10T15:14:58.9404222Z       - type: bind
+2026-12-10T15:14:58.9405853Z         source: /home/runner/work/catalogo-documentos-devops-s6/catalogo-documentos-devops-s6/config/documentos.json
+2026-12-10T15:14:58.9407739Z         target: /app/data/documentos.json
+2026-12-10T15:14:58.9408701Z         read_only: true
+2026-12-10T15:14:58.9409472Z         bind: {}
+2026-12-10T15:14:58.9410180Z   frontend:
+2026-12-10T15:14:58.9410964Z     build:
+2026-12-10T15:14:58.9412611Z       context: /home/runner/work/catalogo-documentos-devops-s6/catalogo-documentos-devops-s6
+2026-12-10T15:14:58.9482596Z       dockerfile: frontend/Dockerfile
+2026-12-10T15:14:58.9483655Z     depends_on:
+2026-12-10T15:14:58.9484818Z       api:
+2026-12-10T15:14:58.9485562Z         condition: service_healthy
+2026-12-10T15:14:58.9486466Z         required: true
+2026-12-10T15:14:58.9487216Z     healthcheck:
+2026-12-10T15:14:58.9487915Z       test:
+2026-12-10T15:14:58.9488842Z         - CMD
+2026-12-10T15:14:58.9489518Z         - wget
+2026-12-10T15:14:58.9490205Z         - --quiet
+2026-12-10T15:14:58.9490904Z         - --tries=1
+2026-12-10T15:14:58.9491618Z         - --spider
+2026-12-10T15:14:58.9492362Z         - http://127.0.0.1/health
+2026-12-10T15:14:58.9493217Z       timeout: 5s
+2026-12-10T15:14:58.9494118Z       interval: 10s
+2026-12-10T15:14:58.9494877Z       retries: 5
+2026-12-10T15:14:58.9495590Z       start_period: 10s
+2026-12-10T15:14:58.9496342Z     networks:
+2026-12-10T15:14:58.9497038Z       red_catalogo: null
+2026-12-10T15:14:58.9497827Z     ports:
+2026-12-10T15:14:58.9498491Z       - mode: ingress
+2026-12-10T15:14:58.9499234Z         host_ip: 127.0.0.1
+2026-12-10T15:14:58.9500005Z         target: 80
+2026-12-10T15:14:58.9500721Z         published: "8080"
+2026-12-10T15:14:58.9501495Z         protocol: tcp
+2026-12-10T15:14:58.9502252Z     restart: unless-stopped
+2026-12-10T15:14:58.9503031Z networks:
+2026-12-10T15:14:58.9503682Z   red_catalogo:
+2026-12-10T15:14:58.9504641Z     name: catalogo-documentos_red_catalogo
+2026-12-10T15:14:58.9505584Z     driver: bridge
+
+
+=== TRAMO FINAL ORIGINAL: 5_Build de frontend y API.txt ===
+2026-12-10T15:15:07.1493670Z #23 exporting layers 0.3s done
+2026-12-10T15:15:07.3215173Z #23 exporting manifest sha256:14574abd88f955f728639bd9f478fb740af41ec02a7fd38442aa90067bf07c30 done
+2026-12-10T15:15:07.3216076Z #23 exporting config sha256:3938de641d61000e31ba19219de03f8d6b62eb0ea5b6e10ee1e0a476eae2edcb done
+2026-12-10T15:15:07.3217239Z #23 exporting attestation manifest sha256:00a0cbb43eb451443802644834d7722a7d109ebdc9c6cd19dc1dea7489cef3f5 done
+2026-12-10T15:15:07.3218155Z #23 exporting manifest list sha256:cf40e3aafa08c816160d04baea815e601f4d0e4b71b15ed1b25c78aaa43bdbfb done
+2026-12-10T15:15:07.3218902Z #23 naming to docker.io/library/catalogo-documentos-api:latest done
+2026-12-10T15:15:07.3219467Z #23 unpacking to docker.io/library/catalogo-documentos-api:latest
+2026-12-10T15:15:07.3453940Z #23 unpacking to docker.io/library/catalogo-documentos-api:latest 0.2s done
+2026-12-10T15:15:07.4296783Z #23 DONE 0.5s
+2026-12-10T15:15:07.4297056Z 
+2026-12-10T15:15:07.4297230Z #24 [api] resolving provenance for metadata file
+2026-12-10T15:15:07.4297631Z #24 DONE 0.0s
+2026-12-10T15:15:07.4298191Z  Image catalogo-documentos-api Built 
+2026-12-10T15:15:07.4298567Z  Image catalogo-documentos-frontend Built 
+
+
+=== LOG ORIGINAL COMPLETO: 6_Pruebas unitarias de la API.txt ===
+﻿2026-12-10T15:15:07.4366949Z ##[group]Run docker compose run --rm --no-deps api python -m unittest discover -s tests -v
+2026-12-10T15:15:07.4367528Z [36;1mdocker compose run --rm --no-deps api python -m unittest discover -s tests -v[0m
+2026-12-10T15:15:07.4400131Z shell: /usr/bin/bash -e {0}
+2026-12-10T15:15:07.4400373Z ##[endgroup]
+2026-12-10T15:15:07.4929033Z  Network catalogo-documentos_red_catalogo Creating 
+2026-12-10T15:15:07.5177933Z  Network catalogo-documentos_red_catalogo Created 
+2026-12-10T15:15:07.5880971Z  Container catalogo-documentos-api-run-8e454418c5a2 Creating 
+2026-12-10T15:15:07.6922590Z  Container catalogo-documentos-api-run-8e454418c5a2 Created 
+2026-12-10T15:15:08.3209617Z test_catalogo_completo (test_api.PruebasCatalogo.test_catalogo_completo) ... ok
+2026-12-10T15:15:08.3251583Z test_catalogo_mal_formado (test_api.PruebasCatalogo.test_catalogo_mal_formado) ... ok
+2026-12-10T15:15:08.3266151Z test_catalogo_no_disponible (test_api.PruebasCatalogo.test_catalogo_no_disponible) ... ok
+2026-12-10T15:15:08.3273379Z test_categoria_sin_resultados (test_api.PruebasCatalogo.test_categoria_sin_resultados) ... ok
+2026-12-10T15:15:08.3282448Z test_filtro_por_categoria (test_api.PruebasCatalogo.test_filtro_por_categoria) ... ok
+2026-12-10T15:15:08.3290218Z test_health_disponible (test_api.PruebasCatalogo.test_health_disponible) ... ok
+2026-12-10T15:15:08.3290624Z 
+2026-12-10T15:15:08.3290968Z ----------------------------------------------------------------------
+2026-12-10T15:15:08.3291357Z Ran 6 tests in 0.036s
+2026-12-10T15:15:08.3291545Z 
+2026-12-10T15:15:08.3291647Z OK
+
+
+=== LOG ORIGINAL COMPLETO: 7_Iniciar entorno de pruebas y esperar healthchecks.txt ===
+﻿2026-12-10T15:15:08.4628485Z ##[group]Run docker compose up -d --wait --wait-timeout 90
+2026-12-10T15:15:08.4628887Z [36;1mdocker compose up -d --wait --wait-timeout 90[0m
+2026-12-10T15:15:08.4657942Z shell: /usr/bin/bash -e {0}
+2026-12-10T15:15:08.4658173Z ##[endgroup]
+2026-12-10T15:15:08.5517491Z  Container catalogo-documentos-api-1 Creating 
+2026-12-10T15:15:08.5781438Z  Container catalogo-documentos-api-1 Created 
+2026-12-10T15:15:08.5782253Z  Container catalogo-documentos-frontend-1 Creating 
+2026-12-10T15:15:08.6044067Z  Container catalogo-documentos-frontend-1 Created 
+2026-12-10T15:15:08.6178354Z  Container catalogo-documentos-api-1 Starting 
+2026-12-10T15:15:08.7231485Z  Container catalogo-documentos-api-1 Started 
+2026-12-10T15:15:08.7232024Z  Container catalogo-documentos-api-1 Waiting 
+2026-12-10T15:15:14.2240701Z  Container catalogo-documentos-api-1 Healthy 
+2026-12-10T15:15:14.2241097Z  Container catalogo-documentos-frontend-1 Starting 
+2026-12-10T15:15:14.3672451Z  Container catalogo-documentos-frontend-1 Started 
+2026-12-10T15:15:14.3673228Z  Container catalogo-documentos-api-1 Waiting 
+2026-12-10T15:15:14.3673756Z  Container catalogo-documentos-frontend-1 Waiting 
+2026-12-10T15:15:14.8687455Z  Container catalogo-documentos-api-1 Healthy 
+2026-12-10T15:15:19.8684619Z  Container catalogo-documentos-frontend-1 Healthy 
+
+
+=== LOG ORIGINAL COMPLETO: 8_Test HTTP de frontend, health y documentos.txt ===
+﻿2026-12-10T15:15:19.8752314Z ##[group]Run python3 api/tests/prueba_http.py http://localhost:8080
+2026-12-10T15:15:19.8752791Z [36;1mpython3 api/tests/prueba_http.py http://localhost:8080[0m
+2026-12-10T15:15:19.8782159Z shell: /usr/bin/bash -e {0}
+2026-12-10T15:15:19.8782566Z ##[endgroup]
+2026-12-10T15:15:19.9385073Z OK frontend: HTTP 200 y título correcto
+2026-12-10T15:15:19.9385468Z OK /health: HTTP 200, estado=ok
+2026-12-10T15:15:19.9385756Z OK /api/documentos: 6 documentos con los campos requeridos
+2026-12-10T15:15:19.9386127Z OK filtro de categoría: Administración, 2 documentos
+2026-12-10T15:15:19.9386490Z RESULTADO: todas las comprobaciones HTTP fueron satisfactorias
+
+
+=== LOG ORIGINAL COMPLETO: 9_Mostrar estado de servicios.txt ===
+﻿2026-12-10T15:15:19.9502073Z ##[group]Run docker compose ps
+2026-12-10T15:15:19.9502348Z [36;1mdocker compose ps[0m
+2026-12-10T15:15:19.9531010Z shell: /usr/bin/bash -e {0}
+2026-12-10T15:15:19.9531240Z ##[endgroup]
+2026-12-10T15:15:20.0341160Z NAME                             IMAGE                          COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+2026-12-10T15:15:20.0342605Z catalogo-documentos-api-1        catalogo-documentos-api        "gunicorn --bind 0.0…"   api        12 seconds ago   Up 11 seconds (healthy)   5000/tcp
+2026-12-10T15:15:20.0343763Z catalogo-documentos-frontend-1   catalogo-documentos-frontend   "/docker-entrypoint.…"   frontend   12 seconds ago   Up 5 seconds (healthy)    127.0.0.1:8080->80/tcp
+
+
+=== LOG ORIGINAL COMPLETO: 10_Deploy simulado.txt ===
+﻿2026-12-10T15:15:20.0425267Z ##[group]Run echo "Validaciones correctas. Comando para desplegar en el computador personal:"
+2026-12-10T15:15:20.0425840Z [36;1mecho "Validaciones correctas. Comando para desplegar en el computador personal:"[0m
+2026-12-10T15:15:20.0426219Z [36;1mecho "docker compose up -d --build"[0m
+2026-12-10T15:15:20.0426576Z [36;1mecho "Esta etapa solo muestra el procedimiento. No publica servicios externos."[0m
+2026-12-10T15:15:20.0455242Z shell: /usr/bin/bash -e {0}
+2026-12-10T15:15:20.0455474Z ##[endgroup]
+2026-12-10T15:15:20.0501073Z Validaciones correctas. Comando para desplegar en el computador personal:
+2026-12-10T15:15:20.0501610Z docker compose up -d --build
+2026-12-10T15:15:20.0501960Z Esta etapa solo muestra el procedimiento. No publica servicios externos.
+
+
+=== LOG ORIGINAL COMPLETO: 11_Revisar logs de ambos servicios.txt ===
+﻿2026-12-10T15:15:20.0530662Z ##[group]Run docker compose logs --no-color --tail=60
+2026-12-10T15:15:20.0531053Z [36;1mdocker compose logs --no-color --tail=60[0m
+2026-12-10T15:15:20.0559102Z shell: /usr/bin/bash -e {0}
+2026-12-10T15:15:20.0559333Z ##[endgroup]
+2026-12-10T15:15:20.1190842Z api-1  | [2026-12-10 15:15:09 +0000] [1] [INFO] Starting gunicorn 23.0.0
+2026-12-10T15:15:20.1191606Z api-1  | [2026-12-10 15:15:09 +0000] [1] [INFO] Listening at: http://0.0.0.0:5000 (1)
+2026-12-10T15:15:20.1192149Z api-1  | [2026-12-10 15:15:09 +0000] [1] [INFO] Using worker: sync
+2026-12-10T15:15:20.1192563Z api-1  | [2026-12-10 15:15:09 +0000] [7] [INFO] Booting worker with pid: 7
+2026-12-10T15:15:20.1192907Z api-1  | [2026-12-10 15:15:09 +0000] [8] [INFO] Booting worker with pid: 8
+2026-12-10T15:15:20.1193332Z api-1  | 127.0.0.1 - - [10/Dec/2026:15:15:13 +0000] "GET /health HTTP/1.1" 200 79 "-" "Python-urllib/3.12"
+2026-12-10T15:15:20.1193945Z api-1  | 172.18.0.3 - - [10/Dec/2026:15:15:19 +0000] "GET /health HTTP/1.1" 200 79 "-" "Wget"
+2026-12-10T15:15:20.1194737Z api-1  | 172.18.0.3 - - [10/Dec/2026:15:15:19 +0000] "GET /health HTTP/1.1" 200 79 "-" "Python-urllib/3.14"
+2026-12-10T15:15:20.1195453Z api-1  | 172.18.0.3 - - [10/Dec/2026:15:15:19 +0000] "GET /api/documentos HTTP/1.1" 200 832 "-" "Python-urllib/3.14"
+2026-12-10T15:15:20.1196349Z api-1  | 172.18.0.3 - - [10/Dec/2026:15:15:19 +0000] "GET /api/documentos?categoria=Administraci%C3%B3n HTTP/1.1" 200 299 "-" "Python-urllib/3.14"
+2026-12-10T15:15:20.1197337Z frontend-1  | /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-10T15:15:20.1198146Z frontend-1  | /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-10T15:15:20.1198911Z frontend-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-10T15:15:20.1199763Z frontend-1  | 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+2026-12-10T15:15:20.1200673Z frontend-1  | 10-listen-on-ipv6-by-default.sh: info: /etc/nginx/conf.d/default.conf differs from the packaged version
+2026-12-10T15:15:20.1201870Z frontend-1  | /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-10T15:15:20.1202639Z frontend-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-10T15:15:20.1203404Z frontend-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-10T15:15:20.1204273Z frontend-1  | /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-10T15:15:20.1204907Z frontend-1  | 2026/12/10 15:15:14 [notice] 1#1: using the "epoll" event method
+2026-12-10T15:15:20.1205421Z frontend-1  | 2026/12/10 15:15:14 [notice] 1#1: nginx/1.31.11
+2026-12-10T15:15:20.1205927Z frontend-1  | 2026/12/10 15:15:14 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+2026-12-10T15:15:20.1206483Z frontend-1  | 2026/12/10 15:15:14 [notice] 1#1: OS: Linux 7.0.0-1020-azure
+2026-12-10T15:15:20.1207015Z frontend-1  | 2026/12/10 15:15:14 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 65536:65536
+2026-12-10T15:15:20.1207681Z frontend-1  | 2026/12/10 15:15:14 [notice] 1#1: start worker processes
+2026-12-10T15:15:20.1208231Z frontend-1  | 2026/12/10 15:15:14 [notice] 1#1: start worker process 29
+2026-12-10T15:15:20.1208785Z frontend-1  | 2026/12/10 15:15:14 [notice] 1#1: start worker process 30
+2026-12-10T15:15:20.1209340Z frontend-1  | 2026/12/10 15:15:14 [notice] 1#1: start worker process 31
+2026-12-10T15:15:20.1209876Z frontend-1  | 2026/12/10 15:15:14 [notice] 1#1: start worker process 32
+2026-12-10T15:15:20.1210501Z frontend-1  | 127.0.0.1 - - [10/Dec/2026:15:15:19 +0000] "GET /health HTTP/1.1" 200 79 "-" "Wget" "-"
+2026-12-10T15:15:20.1211242Z frontend-1  | 172.18.0.1 - - [10/Dec/2026:15:15:19 +0000] "GET / HTTP/1.1" 200 2202 "-" "Python-urllib/3.14" "-"
+2026-12-10T15:15:20.1211927Z frontend-1  | 172.18.0.1 - - [10/Dec/2026:15:15:19 +0000] "GET /health HTTP/1.1" 200 79 "-" "Python-urllib/3.14" "-"
+2026-12-10T15:15:20.1212896Z frontend-1  | 172.18.0.1 - - [10/Dec/2026:15:15:19 +0000] "GET /api/documentos HTTP/1.1" 200 832 "-" "Python-urllib/3.14" "-"
+2026-12-10T15:15:20.1214026Z frontend-1  | 172.18.0.1 - - [10/Dec/2026:15:15:19 +0000] "GET /api/documentos?categoria=Administraci%C3%B3n HTTP/1.1" 200 299 "-" "Python-urllib/3.14" "-"
+
+
+=== LOG ORIGINAL COMPLETO: 12_Detener entorno de pruebas.txt ===
+﻿2026-12-10T15:15:20.1258805Z ##[group]Run docker compose down --remove-orphans
+2026-12-10T15:15:20.1259147Z [36;1mdocker compose down --remove-orphans[0m
+2026-12-10T15:15:20.1287901Z shell: /usr/bin/bash -e {0}
+2026-12-10T15:15:20.1288132Z ##[endgroup]
+2026-12-10T15:15:20.1914816Z  Container catalogo-documentos-frontend-1 Stopping 
+2026-12-10T15:15:20.3375904Z  Container catalogo-documentos-frontend-1 Stopped 
+2026-12-10T15:15:20.3376461Z  Container catalogo-documentos-frontend-1 Removing 
+2026-12-10T15:15:20.3451141Z  Container catalogo-documentos-frontend-1 Removed 
+2026-12-10T15:15:20.3451701Z  Container catalogo-documentos-api-1 Stopping 
+2026-12-10T15:15:20.5393154Z  Container catalogo-documentos-api-1 Stopped 
+2026-12-10T15:15:20.5393609Z  Container catalogo-documentos-api-1 Removing 
+2026-12-10T15:15:20.5460324Z  Container catalogo-documentos-api-1 Removed 
+2026-12-10T15:15:20.5466466Z  Network catalogo-documentos_red_catalogo Removing 
+2026-12-10T15:15:20.5906903Z  Network catalogo-documentos_red_catalogo Removed 
+
