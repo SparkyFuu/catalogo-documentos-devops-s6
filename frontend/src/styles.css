@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; color: #243438; background: #f4f6f6; line-height: 1.5; }
+.contenedor { width: min(1080px, 92%); margin: 0 auto; }
+header { background: #155e63; color: white; padding: 30px 0; }
+h1 { font-size: 30px; line-height: 1.2; margin: 4px 0 10px; }
+header p { margin: 4px 0; }
+.subtitulo { font-size: 14px; }
+main { padding-top: 26px; }
+h2 { font-size: 19px; margin: 0 0 6px; }
+p { margin: 6px 0; }
+.estado-panel, .catalogo { background: white; border: 1px solid #d9e0e0; border-radius: 7px; padding: 22px; margin-bottom: 22px; }
+.estado-panel, .filtros { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.estado { margin-bottom: 0; }
+.correcto { color: #166534; font-weight: bold; }
+.error { color: #a32626; font-weight: bold; }
+button { border: 0; border-radius: 5px; background: #155e63; color: white; padding: 11px 18px; font: inherit; cursor: pointer; }
+button:hover { background: #0c464a; }
+button:disabled { opacity: .6; cursor: wait; }
+button:focus-visible, select:focus-visible { outline: 3px solid #dc9d23; outline-offset: 3px; }
+.selector { display: flex; flex-direction: column; gap: 5px; }
+label { font-size: 14px; font-weight: bold; }
+select { padding: 9px; min-width: 220px; background: white; border: 1px solid #89999a; border-radius: 4px; font: inherit; }
+.filtros { align-items: flex-end; margin-bottom: 18px; }
+#resumen, .nota, .aviso, footer { color: #526569; font-size: 14px; }
+.tabla-contenedor { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th { background: #edf3f3; text-align: left; font-size: 14px; }
+th, td { padding: 13px 12px; border-bottom: 1px solid #dde5e5; }
+td:first-child { min-width: 250px; }
+.nota { margin-top: 16px; }
+.aviso { margin: 4px 0 25px; }
+footer { padding: 10px 0 22px; }
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 650px) {
+  h1 { font-size: 26px; }
+  .estado-panel, .filtros { align-items: stretch; flex-direction: column; }
+  .estado-panel, .catalogo { padding: 17px; }
+  select { width: 100%; }
+}
